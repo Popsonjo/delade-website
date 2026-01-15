@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>De lade Enterprise | Premium Branding & Print</title>
+    
+    <!-- Preload Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- CORE VARIABLES --- */
+        :root {
+            --c-dark: #050505;
+            --c-light: #f0f0f0;
+            --c-brand-1: #0022ff; /* Deep Blue (was Hot Pink) */
+            --c-brand-2: #0055ff; /* Electric Blue */
+            --c-brand-3: #00e5ff; /* Cyan */
+            --c-brand-4: #4800ff; /* Indigo (was Purple) */
+            
+            --f-display: 'Syne', sans-serif;
+            --f-body: 'Space Grotesk', sans-serif;
+            
+            --grain-opacity: 0.07;
+            --container-width: 1400px;
+            --easing: cubic-bezier(0.19, 1, 0.22, 1);
+        }
+
+        /* --- RESET & BASE --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background-color: var(--c-dark);
+            color: var(--c-light);
+            font-family: var(--f-body);
+            overflow-x: hidden; /* Critical for maximalist layouts */
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- NOISE/DITHER OVERLAY --- */
+        .noise-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: var(--grain-opacity);
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* --- WEBGL CANVAS --- */
+        #glCanvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+        }
+
+        /* --- TYPOGRAPHY --- */
+        h1, h2, h3, h4 { font-family: var(--f-display); font-weight: 800; line-height: 0.9; }
+        p { line-height: 1.6; }
+        
+        .text-gradient {
+            background: linear-gradient(90deg, var(--c-light), var(--c-brand-2));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        /* --- UTILITIES --- */
+        .container {
+            max-width: var(--container-width);
+            margin: 0 auto;
+            padding: 0 2rem;
+            width: 100%;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 1.2rem 2.5rem;
+            background: var(--c-light);
+            color: var(--c-dark);
+            text-transform: uppercase;
+            font-weight: 700;
+            border-radius: 50px;
+            text-decoration: none;
+            transition: transform 0.3s var(--easing), background 0.3s;
+            border: 2px solid var(--c-light);
+            cursor: pointer;
+        }
+        
+        .btn:hover {
+            transform: scale(1.05);
+            background: transparent;
+            color: var(--c-light);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--c-light);
+        }
+        
+        .btn-outline:hover {
+            background: var(--c-brand-2);
+            border-color: var(--c-brand-2);
+            color: var(--c-dark);
+        }
+
+        /* --- NAVIGATION --- */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            mix-blend-mode: difference;
+        }
+        
+        .logo { font-family: var(--f-display); font-weight: 800; font-size: 1.5rem; text-transform: uppercase; letter-spacing: -1px; }
+
+        /* --- SECTIONS --- */
+        section {
+            position: relative;
+            z-index: 10;
+        }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .hero-content {
+            position: relative;
+        }
+
+        .hero-title {
+            /* Responsive clamp: min 3rem, preferred 12vw, max 10rem */
+            font-size: clamp(3rem, 13vw, 11rem); 
+            text-transform: uppercase;
+            letter-spacing: -0.04em;
+            color: var(--c-light);
+            mix-blend-mode: overlay;
+            filter: url(#wavy); /* SVG Filter Application */
+            transition: filter 0.5s ease;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(1rem, 2vw, 1.5rem);
+            max-width: 600px;
+            margin: 2rem auto;
+            font-weight: 400;
+            mix-blend-mode: difference;
+        }
+
+        /* --- MARQUEE --- */
+        .marquee-wrapper {
+            background: var(--c-brand-2);
+            color: var(--c-dark);
+            padding: 1.5rem 0;
+            overflow: hidden;
+            transform: rotate(-2deg) scale(1.05);
+            margin: 4rem 0;
+            border-top: 2px solid var(--c-dark);
+            border-bottom: 2px solid var(--c-dark);
+        }
+
+        .marquee-track {
+            display: flex;
+            white-space: nowrap;
+            animation: scroll 20s linear infinite;
+        }
+
+        .marquee-item {
+            font-family: var(--f-display);
+            font-size: 3rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 0 2rem;
+        }
+
+        @keyframes scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* --- SERVICES SECTION (Grid) --- */
+        .services {
+            padding: 8rem 0;
+            background: rgba(5, 5, 5, 0.8);
+            backdrop-filter: blur(10px);
+        }
+
+        .section-header {
+            margin-bottom: 4rem;
+        }
+        
+        .section-title {
+            font-size: clamp(2.5rem, 6vw, 5rem);
+            margin-bottom: 1rem;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .service-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 3rem 2rem;
+            border-radius: 12px;
+            transition: all 0.4s var(--easing);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .service-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-10px);
+            border-color: var(--c-brand-2);
+        }
+
+        .service-num {
+            font-family: var(--f-display);
+            font-size: 4rem;
+            color: rgba(255, 255, 255, 0.1);
+            position: absolute;
+            top: 1rem;
+            right: 2rem;
+        }
+
+        .service-card h3 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: var(--c-brand-2);
+        }
+
+        /* --- ABOUT / PROCESS (Wavy Layout) --- */
+        .process {
+            padding: 8rem 0;
+            overflow: hidden;
+        }
+
+        .process-row {
+            display: flex;
+            flex-direction: column;
+            gap: 4rem;
+            position: relative;
+        }
+
+        @media(min-width: 768px) {
+            .process-row { flex-direction: row; align-items: center; }
+        }
+
+        .process-image {
+            flex: 1;
+            height: 500px;
+            background: linear-gradient(45deg, var(--c-brand-1), var(--c-brand-4));
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .process-image img {
+            width: 100%; height: 100%; object-fit: cover; opacity: 0.6; mix-blend-mode: multiply;
+            transition: transform 1s ease;
+        }
+        
+        .process-image:hover img { transform: scale(1.1); }
+
+        .process-text {
+            flex: 1;
+            padding: 2rem;
+        }
+
+        .process-step {
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--c-brand-3);
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        /* --- AI ALCHEMIST SECTION --- */
+        .alchemist {
+            padding: 8rem 0;
+            background: linear-gradient(180deg, transparent, rgba(112, 0, 255, 0.1));
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .alchemy-container {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .alchemy-input-group {
+            position: relative;
+        }
+
+        .alchemy-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+            color: var(--c-light);
+            font-family: var(--f-display);
+            font-size: clamp(1.5rem, 3vw, 3rem);
+            padding: 1rem 0;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .alchemy-input:focus {
+            border-color: var(--c-brand-2);
+        }
+
+        .alchemy-input::placeholder {
+            color: rgba(255, 255, 255, 0.2);
+        }
+
+        .alchemy-result {
+            margin-top: 3rem;
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--c-brand-2);
+            border-radius: 1rem;
+            display: none; /* Hidden by default */
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .alchemy-result h3 {
+            color: var(--c-brand-2);
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+        }
+
+        .alchemy-result p {
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+            border-left: 2px solid var(--c-brand-1);
+            padding-left: 1rem;
+        }
+
+        .alchemy-tags {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .alchemy-tag {
+            background: var(--c-brand-4);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .loader {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            margin-left: 10px;
+            display: none;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+
+        /* --- FOOTER (CTA) --- */
+        .cta-section {
+            padding: 10rem 0 5rem;
+            text-align: center;
+        }
+
+        .big-cta {
+            font-size: clamp(3rem, 10vw, 8rem);
+            line-height: 0.8;
+            margin-bottom: 3rem;
+            transition: color 0.3s;
+        }
+        
+        .big-cta:hover {
+            color: var(--c-brand-2);
+        }
+
+        footer {
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding: 2rem 0;
+            text-align: center;
+            font-size: 0.9rem;
+            opacity: 0.6;
+        }
+
+        /* --- SVG FILTERS (Hidden visually but used via ID) --- */
+        .svg-filters { position: absolute; width: 0; height: 0; }
+
+    </style>
+</head>
+<body>
+
+    <!-- VISUAL FX LAYERS -->
+    <div class="noise-overlay"></div>
+    <canvas id="glCanvas"></canvas>
+    
+    <!-- SVG FILTER DEFINITION -->
+    <svg class="svg-filters">
+        <defs>
+            <filter id="wavy">
+                <feTurbulence type="fractalNoise" baseFrequency="0.01" numOctaves="1" result="noise" />
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="20" />
+            </filter>
+        </defs>
+    </svg>
+
+    <!-- NAVIGATION -->
+    <nav>
+        <div class="logo">De lade.</div>
+        <div>
+            <a href="#contact" class="btn btn-outline" style="padding: 0.8rem 1.5rem; font-size: 0.9rem;">Start Project</a>
+        </div>
+    </nav>
+
+    <!-- SECTION 1: HERO -->
+    <section class="hero">
+        <div class="container hero-content">
+            <h1 class="hero-title">IMPACT<br><span style="color: var(--c-brand-2)">PRINTING</span></h1>
+            <p class="hero-subtitle">
+                De lade Enterprise defines the physical identity of future-forward brands. We blend artisanal craft with industrial scale.
+            </p>
+            <div style="margin-top: 3rem;">
+                <a href="#services" class="btn">Explore Services</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- MARQUEE BREAK -->
+    <div class="marquee-wrapper">
+        <div class="marquee-track">
+            <span class="marquee-item">OFFSET PRINTING • LARGE FORMAT • BRAND IDENTITY • PACKAGING •</span>
+            <span class="marquee-item">OFFSET PRINTING • LARGE FORMAT • BRAND IDENTITY • PACKAGING •</span>
+            <span class="marquee-item">OFFSET PRINTING • LARGE FORMAT • BRAND IDENTITY • PACKAGING •</span>
+        </div>
+    </div>
+
+    <!-- SECTION 2: SERVICES -->
+    <section id="services" class="services">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">OUR <span class="text-gradient">CAPABILITIES</span></h2>
+                <p style="max-width: 500px; font-size: 1.2rem; opacity: 0.8;">
+                    We don't just print ink on paper. We engineer tactile experiences for enterprise clients.
+                </p>
+            </div>
+
+            <div class="services-grid">
+                <!-- Card 1 -->
+                <div class="service-card">
+                    <span class="service-num">01</span>
+                    <h3>High-Fidelity Branding</h3>
+                    <p>Complete visual identity systems translated into physical assets. From business cards to building wraps.</p>
+                </div>
+                <!-- Card 2 -->
+                <div class="service-card">
+                    <span class="service-num">02</span>
+                    <h3>Industrial Apparel</h3>
+                    <p>Custom uniforming and merchandise using puff-print, embroidery, and DTG technologies.</p>
+                </div>
+                <!-- Card 3 -->
+                <div class="service-card">
+                    <span class="service-num">03</span>
+                    <h3>Packaging Design</h3>
+                    <p>Structural packaging solutions that turn unboxing into a brand retention strategy.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 3: PROCESS / ABOUT -->
+    <section class="process">
+        <div class="container">
+            <div class="process-row">
+                <div class="process-image">
+                    <!-- Placeholder for maximalist abstract art -->
+                    <div style="width:100%; height:100%; background: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(0,0,0,0.2) 10px, rgba(0,0,0,0.2) 20px);"></div>
+                </div>
+                <div class="process-text">
+                    <span class="process-step">The Philosophy</span>
+                    <h2 class="section-title">MAXIMAL<br>MINIMALISM</h2>
+                    <p style="font-size: 1.1rem; margin-bottom: 2rem; opacity: 0.8;">
+                        At De lade, we believe volume speaks. We use bold textures, vivid colors, and heavy geometric weights to ensure your brand isn't just seen—it's felt. We operate at the intersection of chaotic creativity and Swiss precision.
+                    </p>
+                    <a href="#" class="btn btn-outline">Read Manifesto</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 4: AI BRAND ALCHEMIST -->
+    <section class="alchemist" id="alchemist">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">BRAND <span class="text-gradient">ALCHEMIST</span></h2>
+                <p style="max-width: 600px; font-size: 1.2rem; opacity: 0.8;">
+                    Powered by Gemini AI ✨. Describe your business vibe, and our virtual Creative Director will transmute it into a conceptual brand identity, manifesto, and material palette.
+                </p>
+                <div style="margin-top: 1.5rem; font-size: 1rem; color: var(--c-brand-2); font-weight: 500;">
+                    <span>deladeenterprise60@gmail.com</span>
+                    <span style="opacity: 0.3; margin: 0 10px;">|</span>
+                    <span>07069091560</span>
+                </div>
+            </div>
+            
+            <div class="alchemy-container">
+                <div class="alchemy-input-group">
+                    <input type="text" id="brandVibe" class="alchemy-input" placeholder="e.g. Cyberpunk bakery with neon donuts..." autocomplete="off">
+                </div>
+                <div>
+                    <button onclick="transmuteBrand()" class="btn">
+                        Transmute ✨ <div class="loader" id="loader"></div>
+                    </button>
+                </div>
+
+                <div id="alchemyResult" class="alchemy-result">
+                    <h3 id="resultArchetype"></h3>
+                    <p id="resultManifesto"></p>
+                    <div class="alchemy-tags" id="resultMaterials"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 4.5: PSYCHIC UPLINK (NEW) -->
+    <section class="alchemist" style="background: linear-gradient(0deg, transparent, rgba(0, 85, 255, 0.05)); border-top: 1px solid rgba(255,255,255,0.05);">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">PSYCHIC <span class="text-gradient" style="background: linear-gradient(90deg, var(--c-light), var(--c-brand-3)); -webkit-background-clip: text;">UPLINK</span></h2>
+                <p style="max-width: 600px; font-size: 1.2rem; opacity: 0.8;">
+                    Imagine what you want. Let's Create your Dream.
+                </p>
+            </div>
+            
+            <div class="alchemy-container">
+                <div class="alchemy-input-group">
+                    <input type="text" id="mindInput" class="alchemy-input" placeholder="e.g. A luxury watch that runs backwards..." autocomplete="off">
+                </div>
+                <div>
+                    <button onclick="readMinds()" class="btn btn-outline" style="border-color: var(--c-brand-3); color: var(--c-light);">
+                        Scan Minds 🧠 <div class="loader" id="mindLoader"></div>
+                    </button>
+                </div>
+
+                <div id="mindResult" class="alchemy-result" style="border-color: var(--c-brand-3);">
+                    <h3 style="color: var(--c-brand-3);">DETECTED THOUGHT STREAM:</h3>
+                    <p id="mindText" style="font-style: italic; font-size: 1.3rem; border-left-color: var(--c-brand-3);"></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 5: CONTACT -->
+    <section id="contact" class="cta-section">
+        <div class="container">
+            <p style="text-transform: uppercase; letter-spacing: 2px; margin-bottom: 1rem;">Ready to amplify?</p>
+            <h2 class="big-cta">LET'S GET<br>LOUD</h2>
+            <a href="https://wa.me/2347069091560?text=Hello%20De%20lade,%20I%20want%20to%20use%20your%20services." target="_blank" class="btn">Get a Quote</a>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 De lade Enterprise. All Rights Reserved. Engineered for Impact.</p>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT: WEBGL SHADER & INTERACTIONS & GEMINI API -->
+    <script>
+        // --- GEMINI API INTEGRATION ---
+        const apiKey = ""; // API Key injected by environment
+
+        async function transmuteBrand() {
+            const input = document.getElementById('brandVibe').value;
+            if (!input) return;
+
+            const loader = document.getElementById('loader');
+            const resultDiv = document.getElementById('alchemyResult');
+            const btn = document.querySelector('.alchemist .btn');
+            
+            // UI State: Loading
+            loader.style.display = 'inline-block';
+            btn.style.opacity = '0.7';
+            resultDiv.style.display = 'none';
+
+            const systemPrompt = `
+                You are a high-concept Creative Director for a maximalist design agency. 
+                Your task is to take a user's business description and generate a "Brand Transmutation".
+                
+                Input: "${input}"
+                
+                Return ONLY a JSON object with this exact schema:
+                {
+                    "archetype": "A cool, 2-3 word archetype name (e.g. 'Neon Warlord', 'Zenith Architect')",
+                    "manifesto": "A bold, philosophical, slightly abstract 2-3 sentence brand statement.",
+                    "materials": ["Material 1", "Material 2", "Material 3"] (e.g. 'Holographic Foil', 'Matte Black Rubber')
+                }
+            `;<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>De lade Enterprise | Premium Branding & Print</title>
+    
+    <!-- Preload Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+…        /* --- TYPOGRAPHY --- */
+        h1, h2, h3, h4 { font-family: var(--f-display); font-weight: 800; line-height: 0.9; }
+        p { line-height: 1.6; }
+        
+        .text-gradient {
+            background: linear-gradient(90deg, var(--c-light), var(--c-brand-2));
+            -webkit-background-clip: text;
+            background-clip: text;
+
+            try {
+                // Retry logic variables
+                let retries = 0;
+                let success = false;
+                let data = null;
+
+                while (!success && retries < 3) {
+                    try {
+                        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                contents: [{
+                                    parts: [{ text: systemPrompt }]
+                                }],
+                                generationConfig: {
+                                    responseMimeType: "application/json"
+                                }
+                            })
+                        });
+
+                        if (!response.ok) throw new Error('API Error');
+
+                        const result = await response.json();
+                        const text = result.candidates[0].content.parts[0].text;
+                        data = JSON.parse(text);
+                        success = true;
+
+                    } catch (err) {
+                        retries++;
+                        await new Promise(resolve => setTimeout(resolve, 1000 * Math.pow(2, retries))); // Exponential backoff
+                    }
+                }
+
+                if (!success) throw new Error("Failed to generate concept.");
+
+                // Render Results
+                document.getElementById('resultArchetype').textContent = data.archetype;
+                document.getElementById('resultManifesto').textContent = `"${data.manifesto}"`;
+                
+                const tagsContainer = document.getElementById('resultMaterials');
+                tagsContainer.innerHTML = '';
+                data.materials.forEach(mat => {
+                    const tag = document.createElement('span');
+                    tag.className = 'alchemy-tag';
+                    tag.textContent = mat;
+                    tagsContainer.appendChild(tag);
+                });
+
+                resultDiv.style.display = 'block';
+
+            } catch (error) {
+                console.error(error);
+                alert("The Alchemist is currently meditating (API Error). Please try again.");
+            } finally {
+                loader.style.display = 'none';
+                btn.style.opacity = '1';
+            }
+        }
+
+        async function readMinds() {
+            const input = document.getElementById('mindInput').value;
+            if (!input) return;
+
+            const loader = document.getElementById('mindLoader');
+            const resultDiv = document.getElementById('mindResult');
+            const btn = document.querySelector('#mindLoader').parentNode;
+            
+            // UI State: Loading
+            loader.style.display = 'inline-block';
+            btn.style.opacity = '0.7';
+            resultDiv.style.display = 'none';
+
+            const systemPrompt = `
+                You are a "mind reading" AI for a maximalist design agency.
+                The user will provide a product, service, or campaign description.
+                Your task is to generate the *inner monologue* of a cool, modern consumer seeing it for the first time.
+                
+                Input: "${input}"
+                
+                Output Rule: Return ONLY a JSON object with this schema:
+                {
+                    "thought": "The raw, 2-3 sentence inner thought. Make it visceral, emotional, and specific to the input."
+                }
+            `;
+
+            try {
+                let retries = 0;
+                let success = false;
+                let data = null;
+
+                while (!success && retries < 3) {
+                    try {
+                        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                contents: [{ parts: [{ text: systemPrompt }] }],
+                                generationConfig: { responseMimeType: "application/json" }
+                            })
+                        });
+
+                        if (!response.ok) throw new Error('API Error');
+
+                        const result = await response.json();
+                        const text = result.candidates[0].content.parts[0].text;
+                        data = JSON.parse(text);
+                        success = true;
+
+                    } catch (err) {
+                        retries++;
+                        await new Promise(resolve => setTimeout(resolve, 1000 * Math.pow(2, retries)));
+                    }
+                }
+
+                if (!success) throw new Error("Failed to scan minds.");
+
+                // Render Results
+                document.getElementById('mindText').textContent = `"${data.thought}"`;
+                resultDiv.style.display = 'block';
+
+            } catch (error) {
+                console.error(error);
+                alert("Psychic interference detected (API Error). Try again.");
+            } finally {
+                loader.style.display = 'none';
+                btn.style.opacity = '1';
+            }
+        }
+
+        // --- WEBGL & EXISTING LOGIC ---
+        const canvas = document.getElementById('glCanvas');
+        const gl = canvas.getContext('webgl');
+
+        if (!gl) {
+            console.error('WebGL not supported');
+        }
+
+        // --- SHADER SOURCES ---
+        
+        // Vertex Shader: Simple pass-through
+        const vsSource = `
+            attribute vec4 aVertexPosition;
+            void main() {
+                gl_Position = aVertexPosition;
+            }
+        `;
+
+        // Fragment Shader: The Magic (Fluid/Gradient)
+        // Uses sine waves and time to create a "liquid" effect
+        const fsSource = `
+            precision mediump float;
+            uniform vec2 u_resolution;
+            uniform float u_time;
+            uniform vec2 u_mouse;
+
+            void main() {
+                vec2 st = gl_FragCoord.xy / u_resolution.xy;
+                st.x *= u_resolution.x / u_resolution.y;
+                
+                // Normalize mouse
+                vec2 mouse = u_mouse / u_resolution.xy;
+                
+                // Create warping
+                float time = u_time * 0.5;
+                
+                vec2 pos = st;
+                
+                // Liquid motion logic
+                float df = distance(st, mouse);
+                
+                // Add waves
+                pos.x += sin(pos.y * 10.0 + time) * 0.1;
+                pos.y += cos(pos.x * 10.0 + time) * 0.1;
+                
+                // Color Mixing - SWITCHED TO BLUE PALETTE
+                vec3 color1 = vec3(0.0, 0.1, 0.8); // Deep Blue
+                vec3 color2 = vec3(0.0, 0.8, 1.0); // Cyan
+                vec3 color3 = vec3(0.2, 0.0, 1.0); // Indigo
+                vec3 color4 = vec3(0.0, 0.4, 1.0); // Electric Blue
+
+                // Create organic noise pattern based on position
+                float val = sin(pos.x*5.0 + time) * cos(pos.y*5.0 + time);
+                val += sin(distance(st, vec2(0.5)) * 10.0 - time);
+                
+                // Mix colors based on value
+                vec3 finalColor = mix(color3, color4, sin(val + df));
+                finalColor = mix(finalColor, color1, cos(val * 0.5));
+                
+                // Darken it slightly for text readability
+                finalColor *= 0.6; 
+                
+                gl_FragColor = vec4(finalColor, 1.0);
+            }
+        `;
+
+        // --- WEBGL BOILERPLATE ---
+
+        function loadShader(gl, type, source) {
+            const shader = gl.createShader(type);
+            gl.shaderSource(shader, source);
+            gl.compileShader(shader);
+            if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+                console.error('An error occurred compiling the shaders: ' + gl.getShaderInfoLog(shader));
+                gl.deleteShader(shader);
+                return null;
+            }
+            return shader;
+        }
+
+        const shaderProgram = (function initShaderProgram(gl, vsSource, fsSource) {
+            const vertexShader = loadShader(gl, gl.VERTEX_SHADER, vsSource);
+            const fragmentShader = loadShader(gl, gl.FRAGMENT_SHADER, fsSource);
+            const shaderProgram = gl.createProgram();
+            gl.attachShader(shaderProgram, vertexShader);
+            gl.attachShader(shaderProgram, fragmentShader);
+            gl.linkProgram(shaderProgram);
+            return shaderProgram;
+        })(gl, vsSource, fsSource);
+
+        const programInfo = {
+            program: shaderProgram,
+            attribLocations: {
+                vertexPosition: gl.getAttribLocation(shaderProgram, 'aVertexPosition'),
+            },
+            uniformLocations: {
+                resolution: gl.getUniformLocation(shaderProgram, 'u_resolution'),
+                time: gl.getUniformLocation(shaderProgram, 'u_time'),
+                mouse: gl.getUniformLocation(shaderProgram, 'u_mouse'),
+            },
+        };
+
+        // Buffer setup
+        const positionBuffer = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+        const positions = [
+            -1.0,  1.0,
+             1.0,  1.0,
+            -1.0, -1.0,<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>De lade Enterprise | Premium Branding & Print</title>
+    
+    <!-- Preload Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+…        /* --- TYPOGRAPHY --- */
+        h1, h2, h3, h4 { font-family: var(--f-display); font-weight: 800; line-height: 0.9; }
+        p { line-height: 1.6; }
+        
+        .text-gradient {
+            background: linear-gradient(90deg, var(--c-light), var(--c-brand-2));
+            -webkit-background-clip: text;
+            background-clip: text;
+             1.0, -1.0,
+        ];
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions), gl.STATIC_DRAW);
+
+        // --- RENDER LOOP ---
+
+        let mouseX = 0;
+        let mouseY = 0;
+
+        // Mouse tracking with slight delay/smoothing
+        let targetMouseX = 0;
+        let targetMouseY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            targetMouseX = e.clientX;
+            // WebGL coordinates are inverted for Y usually, but we handle in shader
+            targetMouseY = canvas.height - e.clientY; 
+        });
+
+        // Resize handler
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            gl.viewport(0, 0, canvas.width, canvas.height);
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        function render(now) {
+            now *= 0.001; // Convert to seconds
+
+            // Smooth mouse
+            mouseX += (targetMouseX - mouseX) * 0.05;
+            mouseY += (targetMouseY - mouseY) * 0.05;
+
+            gl.clearColor(0.0, 0.0, 0.0, 1.0);
+            gl.clear(gl.COLOR_BUFFER_BIT);
+
+            gl.useProgram(programInfo.program);
+
+            // Bind vertex buffer
+            gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+            gl.vertexAttribPointer(programInfo.attribLocations.vertexPosition, 2, gl.FLOAT, false, 0, 0);
+            gl.enableVertexAttribArray(programInfo.attribLocations.vertexPosition);
+
+            // Set uniforms
+            gl.uniform2f(programInfo.uniformLocations.resolution, canvas.width, canvas.height);
+            gl.uniform1f(programInfo.uniformLocations.time, now);
+            gl.uniform2f(programInfo.uniformLocations.mouse, mouseX, mouseY);
+
+            gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+            requestAnimationFrame(render);
+        }
+
+        requestAnimationFrame(render);
+
+        // --- CARD TILT EFFECT ---
+        const cards = document.querySelectorAll('.service-card');
+        
+        cards.forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                
+                const rotateX = ((y - centerY) / centerY) * -5; // Max 5deg rotation
+                const rotateY = ((x - centerX) / centerX) * 5;
+
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
+            });
+
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale(1)';
+            });
+        });
